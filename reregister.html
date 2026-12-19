@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EINHEIT | Re-Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --surf:rgba(255,255,255,.04); --surf-2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.17);
+  --ink:#F5F5F7; --dim:#86868B; --acc:#FFFFFF; --acc-ink:#0B0B0C; --warn:#FF6A5E;
+  --r-lg:28px; --r-md:18px;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 15% -10%,rgba(255,255,255,.07),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:'Inter',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0}
+button{font-family:inherit}
+::selection{background:#fff;color:#000}
+
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;max-width:1120px;margin:0 auto;padding:28px 20px 80px}
+.side{position:sticky;top:28px;align-self:start;display:flex;flex-direction:column;gap:28px;padding:30px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 30px 80px rgba(0,0,0,.5);animation:rise 1.1s var(--ease) backwards}
+.side-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{height:40px;width:auto;display:block}
+.logo-fallback{display:none;font-family:'Space Grotesk';font-weight:800;letter-spacing:3px}
+
+.lang{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-2);border-radius:100px;padding:3px;background:rgba(0,0,0,.4)}
+.lang::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:100px;background:#fff;transition:transform .55s var(--ease)}
+.lang[data-on=en]::before{transform:translateX(100%)}
+.lang button{position:relative;z-index:1;border:0;background:transparent;color:var(--dim);font:700 11px 'JetBrains Mono',monospace;letter-spacing:1px;padding:7px 16px;border-radius:100px;cursor:pointer;transition:color .4s var(--ease),transform .3s var(--ease)}
+.lang button.on{color:#000}
+.lang button:active{transform:scale(.92)}
+
+.tag{font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:var(--dim)}
+.side h1{font-size:40px;line-height:1.05;letter-spacing:-1.5px;font-weight:800;margin:10px 0 14px}
+.side p{color:var(--dim);font-size:14px;line-height:1.7;margin:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--dim);font-weight:600}
+.steps b{width:26px;height:26px;border-radius:9px;border:1px solid var(--line-2);display:grid;place-items:center;font:700 11px 'JetBrains Mono',monospace;color:var(--ink)}
+.back{color:var(--dim);text-decoration:none;font-size:12px;font-weight:700;transition:color .3s var(--ease)}
+.back:hover{color:#fff}
+
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surf);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:28px;margin-bottom:16px;animation:rise .9s var(--ease) backwards;transition:border-color .5s var(--ease),background .5s var(--ease)}
+.card:focus-within{border-color:var(--line-2);background:var(--surf-2)}
+.card:has(.dd.open){z-index:30}
+.card:nth-child(1){animation-delay:.1s}.card:nth-child(2){animation-delay:.2s}.card:nth-child(3){animation-delay:.3s}.card:nth-child(4){animation-delay:.4s}
+.card h3{font-size:12px;letter-spacing:1px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:22px;text-transform:uppercase}
+.card h3 i{font:700 11px 'JetBrains Mono',monospace;font-style:normal;background:#fff;color:#000;border-radius:7px;padding:3px 7px}
+.fg{margin-bottom:20px}
+.fg:last-child{margin-bottom:0}
+label.l{display:block;font-size:11.5px;color:var(--dim);margin-bottom:8px;font-weight:700}
+.opt{font-weight:500;opacity:.7}
+
+input[type=text],input[type=email],input[type=url],textarea{
+  width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:var(--r-md);padding:14px 16px;color:var(--ink);
+  font:400 14px 'Inter',sans-serif;outline:none;appearance:none;transition:border-color .4s var(--ease),box-shadow .4s var(--ease),background .4s var(--ease)}
+input::placeholder,textarea::placeholder{color:var(--dim);opacity:.6}
+input:focus,textarea:focus{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12);background:rgba(0,0,0,.5)}
+textarea{resize:vertical}
+
+/* custom dropdown */
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:var(--r-md);padding:14px 16px;color:var(--ink);font:400 14px 'Inter',sans-serif;text-align:left;cursor:pointer;outline:0;transition:border-color .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--spring)}
+.dd-btn:active{transform:scale(.99)}
+.dd-btn svg{flex:none;transition:transform .55s var(--ease)}
+#ddVal.ph{color:var(--dim);opacity:.8}
+.dd.open .dd-btn,.dd-btn:focus-visible{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;max-height:260px;overflow:auto;padding:6px;border:1px solid var(--line-2);border-radius:var(--r-md);background:rgba(30,30,32,.92);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);box-shadow:0 24px 60px rgba(0,0,0,.6);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top;transition:opacity .35s var(--ease),transform .55s var(--ease),visibility 0s .55s}
+.dd.open .dd-menu{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .55s var(--ease),visibility 0s}
+.dd-item{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:12px;font-size:13.5px;cursor:pointer;transition:background .25s var(--ease),transform .3s var(--ease)}
+.dd-item:hover,.dd-item.act{background:rgba(255,255,255,.1)}
+.dd-item:active{transform:scale(.98)}
+.dd-item.muted{color:var(--dim)}
+.dd-item.sel::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px}
+.dd-sep{height:1px;background:var(--line);margin:6px 4px}
+.dd-empty{padding:12px;font-size:13px;color:var(--dim)}
+
+/* status cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick{background:rgba(0,0,0,.3);border:1px solid var(--line-2);border-radius:var(--r-md);padding:16px 10px;text-align:center;cursor:pointer;transition:transform .5s var(--spring),background .4s var(--ease),border-color .4s var(--ease)}
+.pick:hover{transform:translateY(-2px)}
+.pick:active{transform:scale(.96)}
+.pick input{display:none}
+.pick span{display:block;font-size:12px;font-weight:700;color:var(--dim);transition:color .4s var(--ease)}
+.pick small{display:block;font-size:10.5px;color:var(--dim);margin-top:4px;opacity:.75;transition:color .4s var(--ease)}
+.pick:has(input:checked){background:#fff;border-color:#fff}
+.pick:has(input:checked) span{color:#000}
+.pick:has(input:checked) small{color:rgba(0,0,0,.55);opacity:1}
+
+/* smooth height reveal */
+.reveal{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .7s var(--ease),opacity .4s var(--ease),visibility 0s .7s}
+.reveal>.in{overflow:hidden;min-height:0}
+.reveal.show{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .7s var(--ease),opacity .6s .1s var(--ease),visibility 0s}
+.reveal.show>.in{overflow:visible;transition:overflow 0s .7s;transition-behavior:allow-discrete}
+.pad{margin-top:20px;padding-top:20px;border-top:1px dashed var(--line-2)}
+
+/* switch */
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:16px;cursor:pointer}
+.switch-row strong{display:block;font-size:13.5px;margin-bottom:3px}
+.switch-row small{color:var(--dim);font-size:12px;line-height:1.5}
+.switch-row input{display:none}
+.sw{min-width:52px;height:32px;border-radius:100px;background:rgba(120,120,128,.36);position:relative;transition:background .45s var(--ease)}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .55s var(--spring),width .3s var(--ease),background .3s}
+.switch-row:active .sw::after{width:34px}
+.switch-row input:checked ~ .sw{background:#fff}
+.switch-row input:checked ~ .sw::after{transform:translateX(20px);background:#0B0B0C}
+.switch-row:active input:checked ~ .sw::after{transform:translateX(14px)}
+
+/* checkbox */
+.cb{display:flex;gap:12px;align-items:center;cursor:pointer;margin-bottom:16px}
+.cb input{display:none}
+.mark{min-width:22px;height:22px;border:1.5px solid var(--line-2);border-radius:7px;background:rgba(0,0,0,.3);position:relative;transition:background .35s var(--ease),border-color .35s var(--ease),transform .45s var(--spring)}
+.mark::after{content:'';position:absolute;left:6.5px;top:2.5px;width:5px;height:10px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .45s var(--spring)}
+.cb:active .mark{transform:scale(.86)}
+.cb input:checked ~ .mark{background:#fff;border-color:#fff}
+.cb input:checked ~ .mark::after{transform:rotate(45deg) scale(1)}
+.cb-t{font-size:12.5px;color:var(--dim);line-height:1.5}
+
+/* button */
+.btn{width:100%;background:#fff;color:#000;padding:18px;border:0;border-radius:100px;font:700 14px 'Inter',sans-serif;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;box-shadow:0 10px 40px rgba(255,255,255,.12);transition:transform .5s var(--spring),box-shadow .5s var(--ease),opacity .3s}
+.btn:hover{transform:scale(1.015);box-shadow:0 14px 50px rgba(255,255,255,.22)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+.loader{width:16px;height:16px;border:2px solid #000;border-bottom-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+#err{display:none;margin:16px 0 0;color:var(--warn);font-size:12.5px;font-weight:600;line-height:1.6;text-align:center;border:1px solid rgba(255,106,94,.4);border-radius:var(--r-md);padding:12px 16px;background:rgba(255,106,94,.08);animation:rise .6s var(--ease)}
+
+/* validation */
+.fg.bad input,.fg.bad textarea,.fg.bad .dd-btn,.fg.bad .pick{border-color:var(--warn)}
+.cb.bad .mark{border-color:var(--warn)}
+.fg.bad,.cb.bad{animation:shake .5s var(--ease)}
+
+/* done */
+#done{display:none;text-align:center;padding:90px 20px;flex-direction:column;align-items:center}
+.ok{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;margin-bottom:28px;box-shadow:0 20px 60px rgba(255,255,255,.2);animation:pop 1s var(--spring) .1s backwards}
+.ok polyline{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .7s var(--ease) .45s forwards}
+#done h2{font-size:34px;font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+#done p{color:var(--dim);font-size:14px;line-height:1.7;max-width:420px;margin:0 0 36px}
+#done a{color:var(--ink);text-decoration:none;font-size:12px;font-weight:800;border:1px solid var(--line-2);padding:16px 40px;border-radius:100px;transition:background .4s var(--ease),transform .5s var(--spring)}
+#done a:hover{background:rgba(255,255,255,.08);transform:scale(1.03)}
+
+.flash{animation:textIn .6s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.98);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes textIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes out{to{opacity:0;filter:blur(12px);transform:scale(.98) translateY(-14px)}}
+@keyframes in{from{opacity:0;filter:blur(12px);transform:translateY(16px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;gap:20px}
+  .side{position:static;padding:22px}
+  .side h1{font-size:30px}
+  .steps{display:none}
+  .card{padding:22px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="side">
+    <div class="side-top">
+      <div>
+        <img id="logo" class="logo" alt="EINHEIT">
+        <span id="logoFb" class="logo-fallback">EINHEIT</span>
+      </div>
+      <div class="lang" role="group" aria-label="Language" data-on="id">
+        <button type="button" data-l="id" class="on">ID</button>
+        <button type="button" data-l="en">EN</button>
+      </div>
+    </div>
+    <div>
+      <span class="tag" data-i="tag"></span>
+      <h1 data-i="title"></h1>
+      <p data-i="sub"></p>
+    </div>
+    <ul class="steps">
+      <li><b>01</b><span data-i="st1"></span></li>
+      <li><b>02</b><span data-i="st2"></span></li>
+      <li><b>03</b><span data-i="st3"></span></li>
+    </ul>
+    <a href="index.html" class="back" data-i="back"></a>
+  </aside>
+
+  <main>
+    <div id="formWrap">
+      <form id="f" novalidate>
+
+        <section class="card">
+          <h3><i>01</i><span data-i="s1"></span></h3>
+          <div class="fg">
+            <label class="l" data-i="owner"></label>
+            <input type="text" id="owner" data-p="ownerP" required>
+          </div>
+          <div class="fg">
+            <label class="l" data-i="email"></label>
+            <input type="email" id="email" data-p="emailP" required>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3><i>02</i><span data-i="s2"></span></h3>
+          <div class="fg">
+            <label class="l" data-i="pickBrand"></label>
+            <div class="dd" id="dd">
+              <button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false"><span id="ddVal"></span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="#86868B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5 5-5"/></svg></button>
+              <div class="dd-menu" id="ddMenu" role="listbox"></div>
+              <input type="hidden" id="brandSel" required>
+            </div>
+          </div>
+          <div class="reveal" id="otherBox"><div class="in"><div class="fg">
+            <label class="l" data-i="otherBrand"></label>
+            <input type="text" id="brandOther" data-p="otherP">
+          </div></div></div>
+          <div class="fg">
+            <label class="l" data-i="status"></label>
+            <div class="grid3">
+              <label class="pick"><input type="radio" name="status" value="active" required><span data-i="stA"></span><small data-i="stAd"></small></label>
+              <label class="pick"><input type="radio" name="status" value="update"><span data-i="stU"></span><small data-i="stUd"></small></label>
+              <label class="pick"><input type="radio" name="status" value="break"><span data-i="stB"></span><small data-i="stBd"></small></label>
+            </div>
+          </div>
+
+          <div class="reveal" id="updBox"><div class="in"><div class="pad">
+            <div class="fg">
+              <label class="l"><span data-i="focus"></span> <span class="opt" data-i="optional"></span></label>
+              <input type="text" id="focus" data-p="focusP">
+            </div>
+            <div class="fg">
+              <label class="l"><span data-i="slogan"></span> <span class="opt" data-i="optional"></span></label>
+              <input type="text" id="slogan" data-p="sloganP">
+            </div>
+            <div class="fg">
+              <label class="l"><span data-i="desc"></span> <span class="opt" data-i="optional"></span></label>
+              <textarea id="desc" rows="3" data-p="descP"></textarea>
+            </div>
+            <div class="fg">
+              <label class="l"><span data-i="logoUrl"></span> <span class="opt" data-i="optional"></span></label>
+              <input type="url" id="logoUrl" data-p="logoP">
+            </div>
+            <div class="fg">
+              <label class="l"><span data-i="tiktok"></span> <span class="opt" data-i="optional"></span></label>
+              <input type="text" id="tiktok" data-p="tiktokP">
+            </div>
+          </div></div></div>
+        </section>
+
+        <section class="card">
+          <h3><i>03</i><span data-i="s3"></span></h3>
+          <label class="switch-row">
+            <span><strong data-i="rbT"></strong><small data-i="rbD"></small></span>
+            <input type="checkbox" id="rb"><span class="sw"></span>
+          </label>
+          <div class="reveal" id="rbBox"><div class="in"><div class="pad">
+            <div class="fg">
+              <label class="l" data-i="newBrand"></label>
+              <input type="text" id="newBrand" data-p="newBrandP">
+            </div>
+            <div class="fg">
+              <label class="l" data-i="newLogo"></label>
+              <input type="url" id="newLogo" data-p="logoP">
+            </div>
+            <div class="fg">
+              <label class="l"><span data-i="rbReason"></span> <span class="opt" data-i="optional"></span></label>
+              <textarea id="rbReason" rows="2" data-p="rbReasonP"></textarea>
+            </div>
+          </div></div></div>
+        </section>
+
+        <section class="card">
+          <div class="fg">
+            <label class="l"><span data-i="note"></span> <span class="opt" data-i="optional"></span></label>
+            <textarea id="note" rows="2" data-p="noteP"></textarea>
+          </div>
+          <label class="cb"><input type="checkbox" required><span class="mark"></span><span class="cb-t" data-i="c1"></span></label>
+          <label class="cb"><input type="checkbox" required><span class="mark"></span><span class="cb-t" data-i="c2"></span></label>
+          <button type="submit" class="btn" id="btn"><span id="btnT"></span></button>
+          <p id="err"></p>
+        </section>
+
+      </form>
+    </div>
+
+    <div id="done">
+      <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#0B0C0A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" width="38" height="38"><polyline points="20 6 9 17 4 12" pathLength="24"/></svg></div>
+      <h2 data-i="doneT"></h2>
+      <p data-i="doneP"></p>
+      <a href="index.html" data-i="home"></a>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ====== SETTINGS ====== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3BOaBDg0bsZ8czGV35K2JA0MJMK_GTto9KTA9i7WvyARc0lMy0f19_kKMcEhDyWfX/exec';
+const LOGO_URL   = 'https://files.catbox.moe/iru1fz.png'; // GANTI dengan link logo baru
+
+/* ====== TEXT ====== */
+const T = {
+id:{
+ tag:'◆ PENDAFTARAN ULANG', title:'Perbarui keanggotaanmu.',
+ sub:'Khusus member EINHEIT yang sudah terdaftar. Konfirmasi brand kamu, perbarui data kalau ada yang berubah, atau beri tahu kami kalau brand kamu rebrand.',
+ st1:'Isi data pribadi', st2:'Pilih brand & status', st3:'Info rebrand (jika ada)', back:'← Kembali',
+ s1:'Data Pribadi', owner:'Nama Owner', ownerP:'Masukkan nama owner', email:'Email', emailP:'Email yang terdaftar',
+ s2:'Brand & Status', pickBrand:'Pilih Brand', loading:'Memuat daftar brand…', choose:'— Pilih brand kamu —', other:'Brand tidak ada di daftar',
+ otherBrand:'Nama Brand', otherP:'Ketik nama brand kamu',
+ status:'Status Keanggotaan', stA:'Tetap Aktif', stAd:'Tanpa perubahan', stU:'Perbarui Data', stUd:'Ada yang berubah', stB:'Vakum', stBd:'Istirahat dulu',
+ optional:'(opsional)', focus:'Fokus Baru', focusP:'mis. Teknologi, Desain, Media', slogan:'Slogan Baru', sloganP:'Slogan singkat brand',
+ desc:'Deskripsi Baru', descP:'Deskripsi singkat brand', logoUrl:'Link Logo Baru', logoP:'Tempel link gambar logo (direct link)',
+ tiktok:'TikTok', tiktokP:'Username atau link TikTok',
+ s3:'Rebrand', rbT:'Brand ini melakukan rebrand', rbD:'Aktifkan jika nama atau identitas brand berubah.',
+ newBrand:'Nama Brand Baru', newBrandP:'Nama brand setelah rebrand', newLogo:'Link Logo Baru',
+ rbReason:'Alasan Rebrand', rbReasonP:'Ceritakan singkat',
+ note:'Catatan', noteP:'Pesan tambahan untuk tim EINHEIT',
+ c1:'Saya mengonfirmasi bahwa semua data yang diisi sudah benar.', c2:'Saya setuju mengikuti pedoman dan nilai kolektif.',
+ submit:'Kirim Pendaftaran Ulang', proc:'MEMPROSES', retry:'COBA LAGI', fillAll:'Lengkapi kolom yang ditandai.', failed:'Gagal mengirim: ', failDef:'Pendaftaran ulang gagal, coba lagi.',
+ doneT:'Diterima.', doneP:'Terima kasih sudah mendaftar ulang. Data kamu sedang kami tinjau. Jika ada yang perlu dikonfirmasi, kami akan menghubungi lewat email.', home:'Kembali ke Beranda'
+},
+en:{
+ tag:'◆ RE-REGISTRATION', title:'Renew your membership.',
+ sub:'For existing EINHEIT members only. Confirm your brand, update your details if anything changed, or let us know if your brand has rebranded.',
+ st1:'Fill in personal details', st2:'Pick brand & status', st3:'Rebrand info (if any)', back:'← Back',
+ s1:'Personal Details', owner:'Owner Name', ownerP:'Enter owner name', email:'Email', emailP:'Your registered email',
+ s2:'Brand & Status', pickBrand:'Select Brand', loading:'Loading brand list…', choose:'— Select your brand —', other:'My brand is not listed',
+ otherBrand:'Brand Name', otherP:'Type your brand name',
+ status:'Membership Status', stA:'Stay Active', stAd:'No changes', stU:'Update Info', stUd:'Something changed', stB:'On Break', stBd:'Pausing for now',
+ optional:'(optional)', focus:'New Focus', focusP:'e.g. Technology, Design, Media', slogan:'New Slogan', sloganP:'Short brand slogan',
+ desc:'New Description', descP:'Briefly describe your brand', logoUrl:'New Logo URL', logoP:'Paste your logo image URL (direct link)',
+ tiktok:'TikTok', tiktokP:'TikTok username or profile link',
+ s3:'Rebrand', rbT:'This brand has rebranded', rbD:'Turn on if your brand name or identity has changed.',
+ newBrand:'New Brand Name', newBrandP:'Brand name after rebrand', newLogo:'New Logo URL',
+ rbReason:'Reason for Rebrand', rbReasonP:'Tell us briefly',
+ note:'Notes', noteP:'Anything else for the EINHEIT team',
+ c1:'I confirm that all provided information is accurate.', c2:"I agree to follow the collective's guidelines and values.",
+ submit:'Submit Re-Registration', proc:'PROCESSING', retry:'RETRY', fillAll:'Please complete the highlighted fields.', failed:'Failed to send: ', failDef:'Re-registration failed, please try again.',
+ doneT:'Received.', doneP:'Thank you for re-registering. Your submission is under review. If we need anything confirmed, we will contact you via email.', home:'Back to Home'
+}};
+
+const $ = id => document.getElementById(id);
+let lang = 'id', brands = [], brandState = 'loading', submitting = false, selVal = '', actIdx = -1;
+try { lang = localStorage.getItem('einheit_lang') || 'id'; } catch(e){}
+const toggle = (el, on) => el.classList.toggle('show', !!on);
+
+/* ---- custom dropdown ---- */
+const dd = $('dd'), ddBtn = $('ddBtn'), ddVal = $('ddVal'), ddMenu = $('ddMenu'), brandInp = $('brandSel');
+const items = () => [...ddMenu.querySelectorAll('.dd-item')];
+function addItem(v, txt, muted){
+  const d = document.createElement('div');
+  d.className = 'dd-item' + (muted ? ' muted' : '') + (v === selVal ? ' sel' : '');
+  d.setAttribute('role', 'option'); d.textContent = txt; d.dataset.v = v;
+  d.onclick = () => pick(v);
+  ddMenu.appendChild(d);
+}
+function renderDD(){
+  const t = T[lang];
+  ddMenu.innerHTML = '';
+  if (brandState === 'loading') ddMenu.innerHTML = '<div class="dd-empty">' + t.loading + '</div>';
+  else {
+    brands.forEach(b => addItem(b, b));
+    if (brands.length) { const s = document.createElement('div'); s.className = 'dd-sep'; ddMenu.appendChild(s); }
+    addItem('__other', t.other, true);
+  }
+  ddVal.textContent = selVal ? (selVal === '__other' ? t.other : selVal) : (brandState === 'loading' ? t.loading : t.choose);
+  ddVal.classList.toggle('ph', !selVal);
+}
+function pick(v){
+  selVal = v; brandInp.value = v;
+  dd.closest('.fg').classList.remove('bad');
+  toggle($('otherBox'), v === '__other'); $('brandOther').required = v === '__other';
+  closeDD(); renderDD();
+}
+function mark(){ items().forEach((e, i) => e.classList.toggle('act', i === actIdx)); const a = items()[actIdx]; if (a) a.scrollIntoView({block:'nearest'}); }
+function openDD(){ dd.classList.add('open'); ddBtn.setAttribute('aria-expanded', 'true'); actIdx = items().findIndex(i => i.classList.contains('sel')); mark(); }
+function closeDD(){ dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', 'false'); }
+ddBtn.onclick = () => dd.classList.contains('open') ? closeDD() : openDD();
+document.addEventListener('click', e => { if (!dd.contains(e.target)) closeDD(); });
+ddBtn.addEventListener('keydown', e => {
+  const n = items().length;
+  if (e.key === 'Escape') closeDD();
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); if (!dd.classList.contains('open')) openDD(); actIdx = (actIdx + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; mark(); }
+  else if (e.key === 'Enter' && dd.classList.contains('open') && actIdx >= 0) { e.preventDefault(); pick(items()[actIdx].dataset.v); }
+});
+
+/* ---- language ---- */
+function setLang(l, anim){
+  lang = l; const t = T[l];
+  document.documentElement.lang = l;
+  const els = document.querySelectorAll('[data-i]');
+  els.forEach(e => { e.textContent = t[e.dataset.i]; e.classList.remove('flash'); });
+  document.querySelectorAll('[data-p]').forEach(e => e.placeholder = t[e.dataset.p]);
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  document.querySelector('.lang').dataset.on = l;
+  if (!submitting) $('btnT').textContent = t.submit;
+  renderDD();
+  if (anim) { void document.body.offsetWidth; els.forEach(e => e.classList.add('flash')); }
+  try { localStorage.setItem('einheit_lang', l); } catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l, true));
+
+/* ---- logo ---- */
+const logo = $('logo');
+logo.onerror = () => { logo.style.display = 'none'; $('logoFb').style.display = 'block'; };
+logo.src = LOGO_URL;
+
+/* ---- conditional blocks ---- */
+document.querySelectorAll('input[name=status]').forEach(r => r.onchange = () => toggle($('updBox'), r.value === 'update' && r.checked));
+$('rb').onchange = e => { toggle($('rbBox'), e.target.checked); $('newBrand').required = $('newLogo').required = e.target.checked; };
+
+/* ---- brand list from spreadsheet (Apps Script doGet ?action=brands) ---- */
+fetch(SCRIPT_URL + '?action=brands')
+  .then(r => r.json())
+  .then(d => { brands = (d && d.brands || []).filter(Boolean); })
+  .catch(() => { brands = []; })
+  .finally(() => { brandState = 'ready'; renderDD(); });
+
+/* ---- custom validation ---- */
+const clearBad = e => { const g = e.target.closest('.fg, .cb'); if (g) g.classList.remove('bad'); };
+$('f').addEventListener('input', clearBad); $('f').addEventListener('change', clearBad);
+function validate(){
+  const bad = [];
+  document.querySelectorAll('#f [required]').forEach(el => {
+    if (el.closest('.reveal:not(.show)')) return;
+    let ok = true;
+    if (el.type === 'checkbox') ok = el.checked;
+    else if (el.type === 'radio') ok = !!document.querySelector('input[name="' + el.name + '"]:checked');
+    else {
+      const v = el.value.trim(); ok = !!v;
+      if (ok && el.type === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      if (ok && el.type === 'url') { try { ok = /^https?:$/.test(new URL(v).protocol); } catch(x){ ok = false; } }
+    }
+    const g = el.closest('.fg, .cb');
+    if (!ok && g && !bad.includes(g)) bad.push(g);
+  });
+  document.querySelectorAll('#f .bad').forEach(g => g.classList.remove('bad'));
+  void document.body.offsetWidth;
+  bad.forEach(g => g.classList.add('bad'));
+  return bad;
+}
+function showErr(msg){
+  const err = $('err'); err.textContent = msg;
+  err.style.animation = 'none'; err.style.display = 'block'; void err.offsetWidth; err.style.animation = '';
+}
+
+/* ---- submit ---- */
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (submitting) return;
+  const t = T[lang];
+  const bad = validate();
+  if (bad.length) {
+    showErr(t.fillAll);
+    bad[0].scrollIntoView({behavior:'smooth', block:'center'});
+    const f = bad[0].querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea,button');
+    if (f) f.focus({preventScroll:true});
+    return;
+  }
+  submitting = true; $('btn').disabled = true;
+  $('btnT').innerHTML = '<span class="loader"></span> ' + t.proc;
+  $('err').style.display = 'none';
+
+  const sel = brandInp.value;
+  const brand = sel === '__other' ? $('brandOther').value.trim() : sel;
+  const rb = $('rb').checked;
+  const payload = {
+    action: 'reregister', lang,
+    owner: $('owner').value.trim(),
+    wa: $('email').value.trim(),        // kolom lama "wa" dipakai untuk email
+    email: $('email').value.trim(),
+    brand, brandListed: sel !== '__other',
+    status: document.querySelector('input[name=status]:checked').value,
+    focus: $('focus').value.trim(), slogan: $('slogan').value.trim(), desc: $('desc').value.trim(),
+    logo: $('logoUrl').value.trim(), tiktok: $('tiktok').value.trim(),
+    rebrand: rb,
+    newBrand: rb ? $('newBrand').value.trim() : '',
+    newLogo: rb ? $('newLogo').value.trim() : '',
+    rebrandReason: rb ? $('rbReason').value.trim() : '',
+    note: $('note').value.trim()
+  };
+
+  try {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const r = await res.json();
+    if (r && r.success) {
+      const w = $('formWrap'); w.style.animation = 'out .6s var(--ease) forwards';
+      setTimeout(() => { w.style.display = 'none'; const d = $('done'); d.style.display = 'flex'; d.style.animation = 'in .9s var(--ease) forwards'; window.scrollTo({top:0, behavior:'smooth'}); }, 550);
+    } else throw new Error((r && (r.message || r.error)) || t.failDef);
+  } catch (x) {
+    showErr(t.failed + x.message);
+    submitting = false; $('btn').disabled = false; $('btnT').textContent = t.retry;
+  }
+});
+
+setLang(lang, false);
+</script>
+</body>
+</html>
